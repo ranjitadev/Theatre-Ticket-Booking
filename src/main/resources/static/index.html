@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theatre Ticket Booking Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-page">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary px-4">
+        <a class="navbar-brand fw-bold" href="#" onclick="goHome()">🎬 Theatre Booking System</a>
+        <div class="navbar-nav ms-auto gap-2">
+            <button class="btn btn-outline-light btn-sm" onclick="goHome()">Home</button>
+            <button class="btn btn-outline-primary btn-sm" onclick="openView('add')">Add Booking</button>
+            <button class="btn btn-outline-info btn-sm" onclick="openView('display')">View Bookings</button>
+            <button class="btn btn-outline-warning btn-sm" onclick="openView('reports')">Reports</button>
+        </div>
+    </nav>
+
+    <div class="container main-stage py-4">
+        <div class="card welcome-card shadow-lg p-4 p-md-5 rounded-4">
+
+            <div id="panel-home" class="view-panel active text-center py-md-3">
+                <h1 class="welcome-title fw-bold mb-5">Welcome to Theatre Ticket Booking Management</h1>
+                <div class="row g-4 mt-2">
+                    <div class="col-md-3">
+                        <button class="btn btn-primary welcome-action-btn w-100 py-4 px-3 fw-bold rounded-3" onclick="openView('add')">➕ Add Booking</button>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-success welcome-action-btn w-100 py-4 px-3 fw-bold rounded-3" onclick="openView('display')">📋 View & Edit Bookings</button>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-info welcome-action-btn w-100 py-4 px-3 fw-bold text-white rounded-3" onclick="openView('getById')">🔍 Find by ID</button>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-warning welcome-action-btn w-100 py-4 px-3 fw-bold rounded-3" onclick="openView('reports')">📊 Reports & Search</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="panel-add" class="view-panel">
+                <button class="btn btn-secondary btn-sm mb-3" onclick="goHome()">← Back to Menu</button>
+                <h3 id="formTitle" class="fw-bold mb-3">Create New Booking</h3>
+                <form id="bookingForm">
+                    <input type="hidden" id="bookingId">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Customer Name</label>
+                        <select id="customerName" class="form-select" required>
+                            <option value="" disabled selected>Select a customer name</option>
+                            <option value="Rahul Sharma">1. Rahul Sharma</option>
+                            <option value="Priya Patel">2. Priya Patel</option>
+                            <option value="Amit Kumar">3. Amit Kumar</option>
+                            <option value="Sneha Gupta">4. Sneha Gupta</option>
+                            <option value="Rohit Verma">5. Rohit Verma</option>
+                            <option value="Ananya Singh">6. Ananya Singh</option>
+                            <option value="Vikram Malhotra">7. Vikram Malhotra</option>
+                            <option value="Neha Das">8. Neha Das</option>
+                            <option value="Manish Reddy">9. Manish Reddy</option>
+                            <option value="Pooja Iyer">10. Pooja Iyer</option>
+                            <option value="Karan Joshi">11. Karan Joshi</option>
+                            <option value="Divya Nair">12. Divya Nair</option>
+                            <option value="Arjun Mehta">13. Arjun Mehta</option>
+                            <option value="Kavita Rao">14. Kavita Rao</option>
+                            <option value="Siddharth Roy">15. Siddharth Roy</option>
+                            <option value="Meera Pillai">16. Meera Pillai</option>
+                            <option value="Akash Nair">17. Akash Nair</option>
+                            <option value="Deepika Sen">18. Deepika Sen</option>
+                            <option value="Rajesh Khanna">19. Rajesh Khanna</option>
+                            <option value="Simran Kaur">20. Simran Kaur</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Movie Name</label>
+                        <select id="movieName" class="form-select" required>
+                            <option value="" disabled selected>Select a movie</option>
+                            <option value="Avatar: The Way of Water">1. Avatar: The Way of Water</option>
+                            <option value="Interstellar">2. Interstellar</option>
+                            <option value="Avengers: Endgame">3. Avengers: Endgame</option>
+                            <option value="Inception">4. Inception</option>
+                            <option value="The Dark Knight">5. The Dark Knight</option>
+                            <option value="Oppenheimer">6. Oppenheimer</option>
+                            <option value="Spider-Man: No Way Home">7. Spider-Man: No Way Home</option>
+                            <option value="Gladiator">8. Gladiator</option>
+                            <option value="Titanic">9. Titanic</option>
+                            <option value="The Matrix">10. The Matrix</option>
+                            <option value="Jurassic Park">11. Jurassic Park</option>
+                            <option value="Avatar">12. Avatar</option>
+                            <option value="The Lion King">13. The Lion King</option>
+                            <option value="Top Gun: Maverick">14. Top Gun: Maverick</option>
+                            <option value="Black Panther">15. Black Panther</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Show Date</label>
+                            <input type="date" id="showDate" class="form-control" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Show Time (HH:mm)</label>
+                            <input type="text" id="showTime" class="form-control" placeholder="19:00" pattern="^([01]\d|2[0-3]):[0-5]\d$" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Seats Booked</label>
+                            <input type="number" id="seatsBooked" class="form-control" min="1" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn btn-primary w-100 py-2 fw-bold">Submit Booking</button>
+                </form>
+            </div>
+
+            <div id="panel-display" class="view-panel">
+                <button class="btn btn-secondary btn-sm mb-3" onclick="goHome()">← Back to Menu</button>
+                <h3 class="fw-bold mb-3">All Booking Records</h3>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Movie</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Seats</th>
+                                <th>Total (₹)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="displayTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="panel-getById" class="view-panel">
+                <button class="btn btn-secondary btn-sm mb-3" onclick="goHome()">← Back to Menu</button>
+                <h3 class="fw-bold mb-3">Find Booking by ID</h3>
+                <div class="input-group mb-3">
+                    <input type="number" id="searchIdInput" class="form-control" placeholder="Enter Booking ID">
+                    <button type="button" class="btn btn-primary fw-bold" onclick="fetchById()">Search</button>
+                </div>
+                <div id="singleResult"></div>
+            </div>
+
+            <div id="panel-reports" class="view-panel">
+                <button class="btn btn-secondary btn-sm mb-3" onclick="goHome()">← Back to Menu</button>
+                <h3 class="fw-bold mb-3">Reports & Search Operations</h3>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 bg-light">
+                            <label class="form-label fw-bold">Report by Date</label>
+                            <div class="input-group">
+                                <input type="date" id="repDate" class="form-control">
+                                <button type="button" class="btn btn-primary" onclick="searchReport('date')">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 bg-light">
+                            <label class="form-label fw-bold">Report by Movie</label>
+                            <div class="input-group">
+                                <input type="text" id="repMovie" class="form-control" placeholder="Movie Name">
+                                <button type="button" class="btn btn-primary" onclick="searchReport('movie')">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 bg-light">
+                            <label class="form-label fw-bold">Report by Customer</label>
+                            <div class="input-group">
+                                <input type="text" id="repCustomer" class="form-control" placeholder="Customer Name">
+                                <button type="button" class="btn btn-primary" onclick="searchReport('customer')">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Movie</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Seats</th>
+                                <th>Total (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

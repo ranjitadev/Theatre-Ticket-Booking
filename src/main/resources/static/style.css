@@ -1,0 +1,62 @@
+.view-panel {
+    display: none;
+}
+
+.view-panel.active {
+    display: block;
+}
+
+body.app-page {
+    background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+    color: #0f172a;
+    min-height: 100vh;
+}
+
+.main-stage {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.welcome-card {
+    width: 100%;
+    max-width: 1140px;
+    background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+    color: #0f172a;
+    border: 1px solid #c7d2fe;
+    border-top: 5px solid #4f46e5;
+}
+
+.welcome-badge {
+    display: inline-block;
+    background-color: #e0e7ff;
+    color: #3730a3;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+}
+
+.welcome-title {
+    font-size: clamp(2rem, 3.6vw, 3.2rem);
+    line-height: 1.2;
+    color: #1e1b4b;
+}
+
+.welcome-action-btn {
+    min-height: 115px;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.welcome-action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(15, 23, 42, 0.14);
+}
