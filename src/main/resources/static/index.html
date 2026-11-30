@@ -140,7 +140,7 @@
                 <button class="btn btn-secondary btn-sm mb-3" onclick="goHome()">← Back to Menu</button>
                 <h3 class="fw-bold mb-3">Find Booking by ID</h3>
                 <div class="input-group mb-3">
-                    <input type="number" id="searchIdInput" class="form-control" placeholder="Enter Booking ID">
+                    <input type="number" id="searchIdInput" class="form-control" placeholder="Enter Booking ID" min="1" step="1" autocomplete="off">
                     <button type="button" class="btn btn-primary fw-bold" onclick="fetchById()">Search</button>
                 </div>
                 <div id="singleResult"></div>
@@ -164,7 +164,7 @@
                         <div class="border rounded p-3 bg-light">
                             <label class="form-label fw-bold">Report by Movie</label>
                             <div class="input-group">
-                                <input type="text" id="repMovie" class="form-control" placeholder="Movie Name">
+                                <input type="text" id="repMovie" class="form-control" placeholder="Movie Name" pattern="[A-Za-z ]+" autocomplete="off">
                                 <button type="button" class="btn btn-primary" onclick="searchReport('movie')">Search</button>
                             </div>
                         </div>
@@ -173,7 +173,7 @@
                         <div class="border rounded p-3 bg-light">
                             <label class="form-label fw-bold">Report by Customer</label>
                             <div class="input-group">
-                                <input type="text" id="repCustomer" class="form-control" placeholder="Customer Name">
+                                <input type="text" id="repCustomer" class="form-control" placeholder="Customer Name" pattern="[A-Za-z ]+" autocomplete="off">
                                 <button type="button" class="btn btn-primary" onclick="searchReport('customer')">Search</button>
                             </div>
                         </div>

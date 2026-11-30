@@ -12,6 +12,50 @@ function goHome() {
     document.getElementById('panel-home').classList.add('active');
 }
 
+function attachLettersOnlyFilter(inputEl) {
+    if (!inputEl) return;
+
+    inputEl.addEventListener('beforeinput', (event) => {
+        if (event.data && !/^[A-Za-z ]+$/.test(event.data)) {
+            event.preventDefault();
+        }
+    });
+
+    inputEl.addEventListener('input', () => {
+        const cleaned = inputEl.value.replace(/[^A-Za-z ]+/g, '');
+        if (inputEl.value !== cleaned) {
+            inputEl.value = cleaned;
+        }
+    });
+}
+
+function attachPositiveIntFilter(inputEl) {
+    if (!inputEl) return;
+
+    inputEl.addEventListener('keydown', (event) => {
+        if (['-', '+', '.', 'e', 'E'].includes(event.key)) {
+            event.preventDefault();
+        }
+    });
+
+    inputEl.addEventListener('beforeinput', (event) => {
+        if (event.data && !/^[0-9]+$/.test(event.data)) {
+            event.preventDefault();
+        }
+    });
+
+    inputEl.addEventListener('input', () => {
+        const cleaned = inputEl.value.replace(/[^0-9]/g, '').replace(/^0+/, '');
+        if (inputEl.value !== cleaned) {
+            inputEl.value = cleaned;
+        }
+    });
+}
+
+attachLettersOnlyFilter(document.getElementById('repMovie'));
+attachLettersOnlyFilter(document.getElementById('repCustomer'));
+attachPositiveIntFilter(document.getElementById('searchIdInput'));
+
 document.getElementById('customerName').addEventListener('change', async function () {
     const nameToSearch = this.value.trim();
     if (!nameToSearch || document.getElementById('bookingId').value) return;
@@ -110,8 +154,12 @@ async function loadAllBookings() {
 }
 
 async function fetchById() {
-    const id = document.getElementById('searchIdInput').value;
-    if (!id) return alert('Please enter Booking ID');
+    const rawVal = document.getElementById('searchIdInput').value.trim();
+    const id = Number(rawVal);
+    if (!rawVal || !Number.isInteger(id) || id <= 0) {
+        return alert('Please enter a valid positive Booking ID (1 or greater).');
+    }
+
     const res = await fetch(`${API_URL}/${id}`);
     const div = document.getElementById('singleResult');
 
@@ -154,11 +202,13 @@ async function searchReport(type) {
     } else if (type === 'movie') {
         const val = document.getElementById('repMovie').value.trim();
         if (!val) return alert('Enter movie name');
+        if (!/^[A-Za-z ]+$/.test(val)) return alert('Please enter letters and spaces only.');
         endpoint = 'movie';
         params = new URLSearchParams({ movieName: val });
     } else if (type === 'customer') {
         const val = document.getElementById('repCustomer').value.trim();
         if (!val) return alert('Enter customer name');
+        if (!/^[A-Za-z ]+$/.test(val)) return alert('Please enter letters and spaces only.');
         endpoint = 'customer';
         params = new URLSearchParams({ customerName: val });
     }
