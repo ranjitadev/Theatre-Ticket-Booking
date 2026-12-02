@@ -1,5 +1,4 @@
-const API_URL = 'http://localhost:8080/api/v1/theatre-bookings';
-
+const API_URL = '/api/v1/theatre-bookings';
 function openView(viewName) {
     document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
     document.getElementById(`panel-${viewName}`).classList.add('active');
