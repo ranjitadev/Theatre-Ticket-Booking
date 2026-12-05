@@ -1,4 +1,5 @@
 const API_URL = '/api/v1/theatre-bookings';
+
 function openView(viewName) {
     document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
     document.getElementById(`panel-${viewName}`).classList.add('active');
@@ -9,6 +10,33 @@ function goHome() {
     resetForm();
     document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
     document.getElementById('panel-home').classList.add('active');
+}
+
+function attachStrictLettersOnlyFilter(inputEl) {
+    if (!inputEl) return;
+
+    inputEl.addEventListener('keydown', (event) => {
+        const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'];
+        if (allowedKeys.includes(event.key) || event.ctrlKey || event.metaKey) {
+            return;
+        }
+        if (!/^[A-Za-z]$/.test(event.key)) {
+            event.preventDefault();
+        }
+    });
+
+    inputEl.addEventListener('beforeinput', (event) => {
+        if (event.data && !/^[A-Za-z]+$/.test(event.data)) {
+            event.preventDefault();
+        }
+    });
+
+    inputEl.addEventListener('input', () => {
+        const cleaned = inputEl.value.replace(/[^A-Za-z]/g, '');
+        if (inputEl.value !== cleaned) {
+            inputEl.value = cleaned;
+        }
+    });
 }
 
 function attachLettersOnlyFilter(inputEl) {
@@ -51,6 +79,7 @@ function attachPositiveIntFilter(inputEl) {
     });
 }
 
+attachStrictLettersOnlyFilter(document.getElementById('customerName'));
 attachLettersOnlyFilter(document.getElementById('repMovie'));
 attachLettersOnlyFilter(document.getElementById('repCustomer'));
 attachPositiveIntFilter(document.getElementById('searchIdInput'));
@@ -70,6 +99,9 @@ document.getElementById('customerName').addEventListener('change', async functio
                 document.getElementById('showDate').value = last.showDate || new Date().toISOString().split('T')[0];
                 document.getElementById('showTime').value = last.showTime || '19:00';
                 document.getElementById('seatsBooked').value = last.seatsBooked || 2;
+                if (last.ticketPrice && document.getElementById('ticketPrice')) {
+                    document.getElementById('ticketPrice').value = String(last.ticketPrice);
+                }
                 return;
             }
         }
@@ -81,14 +113,26 @@ document.getElementById('customerName').addEventListener('change', async functio
     document.getElementById('showDate').value = new Date().toISOString().split('T')[0];
     document.getElementById('showTime').value = '19:00';
     document.getElementById('seatsBooked').value = 2;
+    if (document.getElementById('ticketPrice') && !document.getElementById('ticketPrice').value) {
+        document.getElementById('ticketPrice').value = '200';
+    }
 });
 
 document.getElementById('bookingForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     const id = document.getElementById('bookingId').value;
+    const customerName = document.getElementById('customerName').value.trim();
     const seats = parseInt(document.getElementById('seatsBooked').value, 10);
     const time = document.getElementById('showTime').value.trim();
+    const priceEl = document.getElementById('ticketPrice');
+    const ticketPrice = priceEl ? Number(priceEl.value) : undefined;
 
+    if (!/^[A-Za-z]+$/.test(customerName)) {
+        return alert('Customer name must contain only A-Z and a-z letters.');
+    }
+    if (priceEl && (!ticketPrice || ticketPrice <= 0)) {
+        return alert('Please select a ticket price.');
+    }
     if (!seats || seats <= 0) {
         return alert('Seats booked must be greater than 0.');
     }
@@ -97,12 +141,16 @@ document.getElementById('bookingForm').addEventListener('submit', async function
     }
 
     const payload = {
-        customerName: document.getElementById('customerName').value,
+        customerName: customerName,
         movieName: document.getElementById('movieName').value,
         showDate: document.getElementById('showDate').value,
         showTime: time,
         seatsBooked: seats
     };
+
+    if (priceEl) {
+        payload.ticketPrice = ticketPrice;
+    }
 
     const method = id ? 'PUT' : 'POST';
     const url = id ? `${API_URL}/${id}` : API_URL;
@@ -136,6 +184,12 @@ async function loadAllBookings() {
     }
 
     data.forEach(b => {
+        const safeCustomer = String(b.customerName || '').replace(/'/g, "\\'");
+        const safeMovie = String(b.movieName || '').replace(/'/g, "\\'");
+        const safeDate = String(b.showDate || '').replace(/'/g, "\\'");
+        const safeTime = String(b.showTime || '').replace(/'/g, "\\'");
+        const priceVal = b.ticketPrice ?? '';
+
         tbody.innerHTML += `<tr>
             <td>${b.bookingID}</td>
             <td>${b.customerName}</td>
@@ -145,7 +199,7 @@ async function loadAllBookings() {
             <td>${b.seatsBooked}</td>
             <td>${b.totalAmount}</td>
             <td>
-                <button class="btn btn-warning btn-sm me-1" onclick="setupEdit(${b.bookingID}, '${b.customerName}', '${b.movieName}', '${b.showDate}', '${b.showTime}', ${b.seatsBooked})">Edit</button>
+                <button class="btn btn-warning btn-sm me-1" onclick="setupEdit(${b.bookingID}, '${safeCustomer}', '${safeMovie}', '${safeDate}', '${safeTime}', ${b.seatsBooked}, '${priceVal}')">Edit</button>
                 <button class="btn btn-danger btn-sm" onclick="deleteBooking(${b.bookingID})">Delete</button>
             </td>
         </tr>`;
@@ -236,13 +290,16 @@ async function searchReport(type) {
     });
 }
 
-function setupEdit(id, customer, movie, date, time, seats) {
+function setupEdit(id, customer, movie, date, time, seats, ticketPrice = '') {
     document.getElementById('bookingId').value = id;
-    document.getElementById('customerName').value = customer;
+    document.getElementById('customerName').value = String(customer || '').replace(/[^A-Za-z]/g, '');
     document.getElementById('movieName').value = movie;
     document.getElementById('showDate').value = date;
     document.getElementById('showTime').value = time;
     document.getElementById('seatsBooked').value = seats;
+    if (document.getElementById('ticketPrice') && ticketPrice) {
+        document.getElementById('ticketPrice').value = String(ticketPrice);
+    }
 
     document.getElementById('formTitle').innerText = `Edit Booking ID: ${id}`;
     document.getElementById('submitBtn').innerText = 'Update Booking';

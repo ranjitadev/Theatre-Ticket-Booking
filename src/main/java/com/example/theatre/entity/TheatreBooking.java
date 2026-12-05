@@ -25,6 +25,9 @@ public class TheatreBooking {
     @Column(name = "ShowTime", length = 20, nullable = false)
     private String showTime;
 
+    @Column(name = "TicketPrice", precision = 10, scale = 2, nullable = false)
+    private BigDecimal ticketPrice;
+
     @Column(name = "SeatsBooked", nullable = false)
     private Integer seatsBooked;
 
@@ -45,6 +48,9 @@ public class TheatreBooking {
 
     public String getShowTime() { return showTime; }
     public void setShowTime(String showTime) { this.showTime = showTime; }
+
+    public BigDecimal getTicketPrice() { return ticketPrice; }
+    public void setTicketPrice(BigDecimal ticketPrice) { this.ticketPrice = ticketPrice; }
 
     public Integer getSeatsBooked() { return seatsBooked; }
     public void setSeatsBooked(Integer seatsBooked) { this.seatsBooked = seatsBooked; }

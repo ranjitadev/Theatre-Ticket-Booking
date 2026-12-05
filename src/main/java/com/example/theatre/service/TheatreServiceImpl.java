@@ -13,13 +13,23 @@ import java.util.regex.Pattern;
 @Service
 public class TheatreServiceImpl implements TheatreService {
 
-    private static final BigDecimal UNIT_PRICE = BigDecimal.valueOf(250.00);
+    private static final BigDecimal DEFAULT_TICKET_PRICE = BigDecimal.valueOf(250.00);
     private static final Pattern TIME_PATTERN = Pattern.compile("^([01]\\d|2[0-3]):[0-5]\\d$");
 
     private final TheatreRepository repository;
 
     public TheatreServiceImpl(TheatreRepository repository) {
         this.repository = repository;
+    }
+
+    private BigDecimal resolveTicketPrice(TheatreBookingDTO dto) {
+        if (dto.getTicketPrice() == null) {
+            return DEFAULT_TICKET_PRICE;
+        }
+        if (dto.getTicketPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Ticket price must be greater than 0");
+        }
+        return dto.getTicketPrice();
     }
 
     private void validateInput(TheatreBookingDTO dto) {
@@ -38,6 +48,7 @@ public class TheatreServiceImpl implements TheatreService {
         if (dto.getSeatsBooked() == null || dto.getSeatsBooked() <= 0) {
             throw new IllegalArgumentException("Seats booked must be greater than 0");
         }
+        resolveTicketPrice(dto);
     }
 
     private TheatreBookingDTO toDTO(TheatreBooking entity) {
@@ -48,6 +59,7 @@ public class TheatreServiceImpl implements TheatreService {
         dto.setShowDate(entity.getShowDate());
         dto.setShowTime(entity.getShowTime());
         dto.setSeatsBooked(entity.getSeatsBooked());
+        dto.setTicketPrice(entity.getTicketPrice());
         dto.setTotalAmount(entity.getTotalAmount());
         return dto;
     }
@@ -55,13 +67,16 @@ public class TheatreServiceImpl implements TheatreService {
     @Override
     public TheatreBookingDTO addBooking(TheatreBookingDTO dto) {
         validateInput(dto);
+        BigDecimal price = resolveTicketPrice(dto);
+
         TheatreBooking entity = new TheatreBooking();
         entity.setCustomerName(dto.getCustomerName().trim());
         entity.setMovieName(dto.getMovieName().trim());
         entity.setShowDate(dto.getShowDate());
         entity.setShowTime(dto.getShowTime().trim());
         entity.setSeatsBooked(dto.getSeatsBooked());
-        entity.setTotalAmount(UNIT_PRICE.multiply(BigDecimal.valueOf(dto.getSeatsBooked())));
+        entity.setTicketPrice(price);
+        entity.setTotalAmount(price.multiply(BigDecimal.valueOf(dto.getSeatsBooked())));
         return toDTO(repository.save(entity));
     }
 
@@ -80,6 +95,8 @@ public class TheatreServiceImpl implements TheatreService {
     @Override
     public TheatreBookingDTO updateBooking(Integer id, TheatreBookingDTO dto) {
         validateInput(dto);
+        BigDecimal price = resolveTicketPrice(dto);
+
         TheatreBooking entity = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Booking not found with id: " + id));
         entity.setCustomerName(dto.getCustomerName().trim());
@@ -87,7 +104,8 @@ public class TheatreServiceImpl implements TheatreService {
         entity.setShowDate(dto.getShowDate());
         entity.setShowTime(dto.getShowTime().trim());
         entity.setSeatsBooked(dto.getSeatsBooked());
-        entity.setTotalAmount(UNIT_PRICE.multiply(BigDecimal.valueOf(dto.getSeatsBooked())));
+        entity.setTicketPrice(price);
+        entity.setTotalAmount(price.multiply(BigDecimal.valueOf(dto.getSeatsBooked())));
         return toDTO(repository.save(entity));
     }
 

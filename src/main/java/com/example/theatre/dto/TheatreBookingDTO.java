@@ -10,6 +10,7 @@ public class TheatreBookingDTO {
     private LocalDate showDate;
     private String showTime;
     private Integer seatsBooked;
+    private BigDecimal ticketPrice;
     private BigDecimal totalAmount;
 
     public Integer getBookingID() { return bookingID; }
@@ -29,6 +30,9 @@ public class TheatreBookingDTO {
 
     public Integer getSeatsBooked() { return seatsBooked; }
     public void setSeatsBooked(Integer seatsBooked) { this.seatsBooked = seatsBooked; }
+
+    public BigDecimal getTicketPrice() { return ticketPrice; }
+    public void setTicketPrice(BigDecimal ticketPrice) { this.ticketPrice = ticketPrice; }
 
     public BigDecimal getTotalAmount() { return totalAmount; }
     public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }
